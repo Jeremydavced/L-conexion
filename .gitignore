@@ -1,0 +1,15 @@
+/target
+/Output
+
+# Instaladores generados
+*Setup.exe
+
+# Claves, tokens y contraseñas
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+credentials.json
+secrets.json

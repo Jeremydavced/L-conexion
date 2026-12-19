@@ -1,0 +1,11 @@
+[package]
+name = "pestana"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+eframe = "0.38.1"
+# github: mira las versiones publicadas en GitHub Releases.
+# reqwest y rustls: abren la conexión https. Sin ellas no se puede hablar con GitHub.
+# No activamos la barra de progreso: esta app no tiene consola.
+self_update = { version = "1.4.0", default-features = false, features = ["github", "reqwest", "rustls"] }
