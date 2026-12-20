@@ -49,9 +49,10 @@ impl eframe::App for Laila {
 
         let monitor = ui.ctx().input(|i| i.viewport().monitor_size);
         if let Some(monitor) = monitor {
-            ui.ctx().send_viewport_cmd(egui::ViewportCommand::InnerSize(egui::vec2(
-                LADO_ICONO, LADO_ICONO,
-            )));
+            ui.ctx()
+                .send_viewport_cmd(egui::ViewportCommand::InnerSize(egui::vec2(
+                    LADO_ICONO, LADO_ICONO,
+                )));
             let y = monitor.y - LADO_ICONO - 48.0;
             ui.ctx()
                 .send_viewport_cmd(egui::ViewportCommand::OuterPosition(egui::pos2(86.0, y)));
@@ -64,37 +65,42 @@ fn dibujar_icono(ui: &mut egui::Ui) {
     let pincel = ui.painter();
     let durazno = egui::Color32::from_rgb(246, 194, 164);
     let cafe = egui::Color32::from_rgb(58, 40, 34);
-    let trazo = egui::Stroke::new(zona.width() * 0.045, cafe);
+    let trazo = egui::Stroke::new(zona.width() * 0.055, cafe);
     let radio = zona.width() * 0.055;
 
     pincel.rect_filled(zona, zona.width() * 0.28, durazno);
 
-    let burbuja = egui::Rect::from_min_max(punto(zona, 0.18, 0.14), punto(zona, 0.84, 0.70));
-    pincel.rect_stroke(burbuja, zona.width() * 0.14, trazo, egui::StrokeKind::Middle);
+    let burbuja = egui::Rect::from_min_max(punto(zona, 0.20, 0.15), punto(zona, 0.82, 0.68));
+    pincel.rect_stroke(
+        burbuja,
+        zona.width() * 0.16,
+        trazo,
+        egui::StrokeKind::Middle,
+    );
+    // Solo tapa el tramo inferior donde sale la colita, para que el contorno no se cruce.
     pincel.rect_filled(
-        egui::Rect::from_min_max(punto(zona, 0.16, 0.62), punto(zona, 0.42, 0.78)),
+        egui::Rect::from_min_max(punto(zona, 0.28, 0.64), punto(zona, 0.46, 0.73)),
         0.0,
         durazno,
     );
     pincel.line(
         vec![
-            punto(zona, 0.24, 0.66),
-            punto(zona, 0.16, 0.86),
-            punto(zona, 0.40, 0.70),
+            punto(zona, 0.30, 0.68),
+            punto(zona, 0.22, 0.84),
+            punto(zona, 0.44, 0.68),
         ],
         trazo,
     );
 
-    let nodo_arriba = punto(zona, 0.36, 0.32);
-    let nodo_medio = punto(zona, 0.64, 0.48);
-    let nodo_abajo = punto(zona, 0.50, 0.64);
+    let nodo_arriba = punto(zona, 0.38, 0.30);
+    let nodo_medio = punto(zona, 0.62, 0.46);
+    let nodo_abajo = punto(zona, 0.62, 0.60);
     pincel.line(
         vec![
             nodo_arriba + egui::vec2(radio, 0.0),
-            punto(zona, 0.64, 0.32),
-            nodo_medio,
+            punto(zona, 0.62, 0.30),
             nodo_abajo,
-            punto(zona, 0.68, 0.64),
+            punto(zona, 0.74, 0.60),
         ],
         trazo,
     );
