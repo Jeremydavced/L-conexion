@@ -14,6 +14,7 @@ use eframe::egui;
 const GITHUB_USUARIO: &str = "Jeremydavced";
 const GITHUB_REPOSITORIO: &str = "l-conexion";
 const NOMBRE_INSTALADOR: &str = "LConexion-Setup.exe";
+const LADO_ICONO: f32 = 58.0;
 
 // Lo que el hilo de internet le manda a la ventana.
 enum Aviso {
@@ -37,26 +38,76 @@ struct Laila {
 }
 
 impl eframe::App for Laila {
+    fn clear_color(&self, _visuals: &egui::Visuals) -> [f32; 4] {
+        [0.0, 0.0, 0.0, 0.0]
+    }
+
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
         self.leer_avisos(ui.ctx());
-
-        ui.label("Laila");
-        ui.label("Esta línea es de prueba.");
-        ui.label("Y esta también, para ver si crece.");
+        dibujar_icono(ui);
         self.mostrar_aviso(ui);
 
-        let contenido = ui.min_rect().height() + 16.0;
         let monitor = ui.ctx().input(|i| i.viewport().monitor_size);
         if let Some(monitor) = monitor {
-            let max_alto = monitor.y * 0.5;
-            let alto = contenido.clamp(116.0, max_alto);
-            ui.ctx()
-                .send_viewport_cmd(egui::ViewportCommand::InnerSize(egui::vec2(92.0, alto)));
-            let y = monitor.y - alto - 48.0;
+            ui.ctx().send_viewport_cmd(egui::ViewportCommand::InnerSize(egui::vec2(
+                LADO_ICONO, LADO_ICONO,
+            )));
+            let y = monitor.y - LADO_ICONO - 48.0;
             ui.ctx()
                 .send_viewport_cmd(egui::ViewportCommand::OuterPosition(egui::pos2(86.0, y)));
         }
     }
+}
+
+fn dibujar_icono(ui: &mut egui::Ui) {
+    let zona = ui.max_rect();
+    let pincel = ui.painter();
+    let durazno = egui::Color32::from_rgb(246, 194, 164);
+    let cafe = egui::Color32::from_rgb(58, 40, 34);
+    let trazo = egui::Stroke::new(zona.width() * 0.045, cafe);
+    let radio = zona.width() * 0.055;
+
+    pincel.rect_filled(zona, zona.width() * 0.28, durazno);
+
+    let burbuja = egui::Rect::from_min_max(punto(zona, 0.18, 0.14), punto(zona, 0.84, 0.70));
+    pincel.rect_stroke(burbuja, zona.width() * 0.14, trazo, egui::StrokeKind::Middle);
+    pincel.rect_filled(
+        egui::Rect::from_min_max(punto(zona, 0.16, 0.62), punto(zona, 0.42, 0.78)),
+        0.0,
+        durazno,
+    );
+    pincel.line(
+        vec![
+            punto(zona, 0.24, 0.66),
+            punto(zona, 0.16, 0.86),
+            punto(zona, 0.40, 0.70),
+        ],
+        trazo,
+    );
+
+    let nodo_arriba = punto(zona, 0.36, 0.32);
+    let nodo_medio = punto(zona, 0.64, 0.48);
+    let nodo_abajo = punto(zona, 0.50, 0.64);
+    pincel.line(
+        vec![
+            nodo_arriba + egui::vec2(radio, 0.0),
+            punto(zona, 0.64, 0.32),
+            nodo_medio,
+            nodo_abajo,
+            punto(zona, 0.68, 0.64),
+        ],
+        trazo,
+    );
+    pincel.circle_stroke(nodo_arriba, radio, trazo);
+    pincel.circle_stroke(nodo_medio, radio, trazo);
+    pincel.circle_stroke(nodo_abajo, radio, trazo);
+}
+
+fn punto(zona: egui::Rect, x: f32, y: f32) -> egui::Pos2 {
+    egui::pos2(
+        zona.left() + zona.width() * x,
+        zona.top() + zona.height() * y,
+    )
 }
 
 impl Laila {
@@ -200,9 +251,11 @@ fn lanzar_instalador(ruta: &Path) -> bool {
 fn main() -> eframe::Result {
     let opciones = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
-            .with_inner_size([92.0, 116.0])
+            .with_inner_size([LADO_ICONO, LADO_ICONO])
             .with_decorations(false)
-            .with_resizable(false),
+            .with_resizable(false)
+            .with_transparent(true)
+            .with_has_shadow(false),
         ..Default::default()
     };
 
